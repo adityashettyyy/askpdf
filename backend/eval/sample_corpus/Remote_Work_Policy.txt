@@ -1,0 +1,42 @@
+REMOTE WORK POLICY - OPERATIONS HANDBOOK
+
+1. Eligibility
+
+Employees who have completed their 90-day probationary period and hold a role
+classified as "remote-eligible" by their department head may work remotely up to
+4 days per week. Employees must be physically present in the office on the team's
+designated anchor day for in-person collaboration.
+
+2. Equipment
+
+The company provides a laptop, monitor, and a one-time $300 home office stipend for
+new remote-eligible hires. Additional equipment requests are reviewed by IT on a
+case-by-case basis and require manager approval.
+
+3. Working Hours and Availability
+
+Remote employees are expected to be reachable during core hours of 10:00 AM to
+3:00 PM in their local time zone, and to attend all scheduled meetings with video on
+unless otherwise agreed with their manager. Time outside core hours may be scheduled
+flexibly to accommodate personal obligations.
+
+4. Security Requirements
+
+Remote employees must use company-managed devices with full-disk encryption and an
+approved VPN client for all access to internal systems. Use of public Wi-Fi without
+the VPN active is prohibited. Any lost or stolen device must be reported to IT
+Security within 4 hours of discovery.
+
+5. International Remote Work
+
+Employees requesting to work remotely from a country other than their country of
+employment must submit a request at least 30 days in advance for review by Legal and
+People Operations, due to tax and employment law implications. Approval is not
+guaranteed and is capped at 60 days per calendar year per employee.
+
+6. Performance Expectations
+
+Remote work arrangements are reviewed quarterly alongside regular performance reviews.
+A pattern of missed deadlines or unavailability during core hours may result in the
+arrangement being revoked, at the discretion of the department head in consultation
+with People Operations.

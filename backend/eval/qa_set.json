@@ -1,0 +1,74 @@
+[
+  {
+    "id": "q1",
+    "question": "What monthly uptime does Northwind commit to?",
+    "doc_title": "Vendor_A_Agreement",
+    "expected_source_contains": "monthly uptime of 99.9%"
+  },
+  {
+    "id": "q2",
+    "question": "What uptime percentage does Cascade Data Systems guarantee?",
+    "doc_title": "Vendor_B_Agreement",
+    "expected_source_contains": "monthly uptime of 99.5%"
+  },
+  {
+    "id": "q3",
+    "question": "How much notice is required to terminate the Northwind agreement for convenience?",
+    "doc_title": "Vendor_A_Agreement",
+    "expected_source_contains": "90 days written notice"
+  },
+  {
+    "id": "q4",
+    "question": "How many days notice does the Cascade contract require for termination for convenience?",
+    "doc_title": "Vendor_B_Agreement",
+    "expected_source_contains": "60 days written notice"
+  },
+  {
+    "id": "q5",
+    "question": "What is Northwind's liability cap based on?",
+    "doc_title": "Vendor_A_Agreement",
+    "expected_source_contains": "twelve (12) months preceding the claim"
+  },
+  {
+    "id": "q6",
+    "question": "What is the maximum liability amount under the Cascade agreement?",
+    "doc_title": "Vendor_B_Agreement",
+    "expected_source_contains": "$50,000"
+  },
+  {
+    "id": "q7",
+    "question": "What are the core availability hours for remote employees?",
+    "doc_title": "Remote_Work_Policy",
+    "expected_source_contains": "10:00 AM to"
+  },
+  {
+    "id": "q8",
+    "question": "How much is the home office equipment stipend for new remote hires?",
+    "doc_title": "Remote_Work_Policy",
+    "expected_source_contains": "$300 home office stipend"
+  },
+  {
+    "id": "q9",
+    "question": "How far in advance must an employee request international remote work?",
+    "doc_title": "Remote_Work_Policy",
+    "expected_source_contains": "30 days in advance for review by Legal"
+  },
+  {
+    "id": "q10",
+    "question": "Compare the termination notice periods in the Northwind and Cascade agreements.",
+    "doc_title": "comparison",
+    "expected_source_contains": "90 days written notice"
+  },
+  {
+    "id": "q11",
+    "question": "Compare the liability caps across the Northwind and Cascade contracts.",
+    "doc_title": "comparison",
+    "expected_source_contains": "twelve (12) months preceding the claim"
+  },
+  {
+    "id": "q12",
+    "question": "What data security certifications does each vendor hold, Northwind versus Cascade?",
+    "doc_title": "comparison",
+    "expected_source_contains": "SOC 2 Type II"
+  }
+]

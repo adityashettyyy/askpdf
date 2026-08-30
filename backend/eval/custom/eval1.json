@@ -1,0 +1,18 @@
+{
+  "id": "eval1",
+  "name": "eval1",
+  "questions": [
+    {
+      "id": "c1",
+      "question": "What does the founder use to win hackathon ideas?",
+      "doc_title": "hackathon-idea-framework",
+      "expected_source_contains": "Based on a thread by a founder who's done 35+ hackathons and won 15"
+    },
+    {
+      "id": "c2",
+      "question": "What background did the team have before shipping game-based winners?",
+      "doc_title": "hackathon-idea-framework",
+      "expected_source_contains": "Team had zero game-dev background before shipping several game-based winners"
+    }
+  ]
+}
