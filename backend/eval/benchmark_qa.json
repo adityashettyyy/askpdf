@@ -1,0 +1,242 @@
+[
+  {
+    "id": "b1",
+    "question": "How many days of annual leave do full-timers earn in a year?",
+    "doc_title": "Acme_Employee_Handbook",
+    "expected_source_contains": "which totals 21 days per year"
+  },
+  {
+    "id": "b2",
+    "question": "When do unused vacation days expire?",
+    "doc_title": "Acme_Employee_Handbook",
+    "expected_source_contains": "any balance above that limit expires on 31 March"
+  },
+  {
+    "id": "b3",
+    "question": "How much paid leave do secondary caregivers get?",
+    "doc_title": "Acme_Employee_Handbook",
+    "expected_source_contains": "secondary caregivers receive 6 weeks"
+  },
+  {
+    "id": "b4",
+    "question": "What is the daily food allowance when travelling for work?",
+    "doc_title": "Acme_Employee_Handbook",
+    "expected_source_contains": "Meals while travelling are reimbursed up to 60 dollars per day"
+  },
+  {
+    "id": "b5",
+    "question": "When is a doctor's note needed for sickness absence?",
+    "doc_title": "Acme_Employee_Handbook",
+    "expected_source_contains": "A medical certificate is required once an absence exceeds three consecutive working days"
+  },
+  {
+    "id": "b6",
+    "question": "Which review score qualifies someone for the bonus?",
+    "doc_title": "Acme_Employee_Handbook",
+    "expected_source_contains": "A rating of 4 or above makes an employee eligible for the annual bonus pool"
+  },
+  {
+    "id": "b7",
+    "question": "How much notice must a grade 7 engineer give when quitting?",
+    "doc_title": "Acme_Employee_Handbook",
+    "expected_source_contains": "senior engineers at grade 7 or above must give three months"
+  },
+  {
+    "id": "b8",
+    "question": "What availability percentage is promised on the top tier?",
+    "doc_title": "Orbit_Cloud_SLA",
+    "expected_source_contains": "99.99 percent for the Enterprise tier"
+  },
+  {
+    "id": "b9",
+    "question": "How big is the service credit when availability drops under 95 percent?",
+    "doc_title": "Orbit_Cloud_SLA",
+    "expected_source_contains": "uptime below 95.0 percent earns 50 percent"
+  },
+  {
+    "id": "b10",
+    "question": "How fast must the provider react when production is completely down?",
+    "doc_title": "Orbit_Cloud_SLA",
+    "expected_source_contains": "receive a first response within 15 minutes"
+  },
+  {
+    "id": "b11",
+    "question": "How long can customers export their information after the contract ends?",
+    "doc_title": "Orbit_Cloud_SLA",
+    "expected_source_contains": "retained for 30 days after termination of the agreement"
+  },
+  {
+    "id": "b12",
+    "question": "How frequently are database snapshots taken?",
+    "doc_title": "Orbit_Cloud_SLA",
+    "expected_source_contains": "automated snapshots of every database every six hours"
+  },
+  {
+    "id": "b13",
+    "question": "What is the ceiling on what the provider can owe the customer?",
+    "doc_title": "Orbit_Cloud_SLA",
+    "expected_source_contains": "limited to the fees paid in the 12 months preceding the claim"
+  },
+  {
+    "id": "b14",
+    "question": "How much notice is needed to end the contract without cause?",
+    "doc_title": "Orbit_Cloud_SLA",
+    "expected_source_contains": "terminate for convenience with 60 days written notice"
+  },
+  {
+    "id": "b15",
+    "question": "How long is an access token valid?",
+    "doc_title": "Helix_API_Reference",
+    "expected_source_contains": "Access tokens expire after 60 minutes"
+  },
+  {
+    "id": "b16",
+    "question": "What happens when a client exceeds its request quota?",
+    "doc_title": "Helix_API_Reference",
+    "expected_source_contains": "HTTP 429 response containing a Retry-After header"
+  },
+  {
+    "id": "b17",
+    "question": "What is the largest page size a list call can return?",
+    "doc_title": "Helix_API_Reference",
+    "expected_source_contains": "which defaults to 50 and has a maximum of 200"
+  },
+  {
+    "id": "b18",
+    "question": "How long does the server remember a repeat-protection key?",
+    "doc_title": "Helix_API_Reference",
+    "expected_source_contains": "stores the result of the first request with a given key for 48 hours"
+  },
+  {
+    "id": "b19",
+    "question": "How are callback payloads authenticated?",
+    "doc_title": "Helix_API_Reference",
+    "expected_source_contains": "signed with an HMAC-SHA256 signature in the X-Helix-Signature header"
+  },
+  {
+    "id": "b20",
+    "question": "How many times is an undelivered callback attempted again?",
+    "doc_title": "Helix_API_Reference",
+    "expected_source_contains": "retried up to 8 times over 24 hours"
+  },
+  {
+    "id": "b21",
+    "question": "How long will an old API release keep working after a new one ships?",
+    "doc_title": "Helix_API_Reference",
+    "expected_source_contains": "supported for at least 18 months after a successor is released"
+  },
+  {
+    "id": "b22",
+    "question": "What is the minimum password length?",
+    "doc_title": "Meridian_Security_Policy",
+    "expected_source_contains": "Passwords must contain at least 14 characters"
+  },
+  {
+    "id": "b23",
+    "question": "Which second factor is not accepted?",
+    "doc_title": "Meridian_Security_Policy",
+    "expected_source_contains": "SMS codes are not an accepted second factor"
+  },
+  {
+    "id": "b24",
+    "question": "How quickly must a suspected breach be escalated internally?",
+    "doc_title": "Meridian_Security_Policy",
+    "expected_source_contains": "reported to the security team within one hour of discovery"
+  },
+  {
+    "id": "b25",
+    "question": "How often are cryptographic keys replaced?",
+    "doc_title": "Meridian_Security_Policy",
+    "expected_source_contains": "stored in a managed key vault and rotated every 12 months"
+  },
+  {
+    "id": "b26",
+    "question": "How long do teams have to fix a critical vulnerability?",
+    "doc_title": "Meridian_Security_Policy",
+    "expected_source_contains": "must be patched within 7 days of a fix becoming available"
+  },
+  {
+    "id": "b27",
+    "question": "What is the maximum duration of elevated access?",
+    "doc_title": "Meridian_Security_Policy",
+    "expected_source_contains": "granted just in time for a maximum of 8 hours"
+  },
+  {
+    "id": "b28",
+    "question": "How soon must suppliers report a breach?",
+    "doc_title": "Meridian_Security_Policy",
+    "expected_source_contains": "Vendors must report breaches affecting Meridian data within 48 hours"
+  },
+  {
+    "id": "b29",
+    "question": "How long did the checkout outage last?",
+    "doc_title": "Atlas_Q3_Incident_Postmortem",
+    "expected_source_contains": "a partial outage lasting 94 minutes"
+  },
+  {
+    "id": "b30",
+    "question": "What caused the payment failures?",
+    "doc_title": "Atlas_Q3_Incident_Postmortem",
+    "expected_source_contains": "an expired intermediate TLS certificate on the internal gateway"
+  },
+  {
+    "id": "b31",
+    "question": "How was service brought back?",
+    "doc_title": "Atlas_Q3_Incident_Postmortem",
+    "expected_source_contains": "manually installing the renewed certificate on all gateway instances"
+  },
+  {
+    "id": "b32",
+    "question": "How much money did the outage cost?",
+    "doc_title": "Atlas_Q3_Incident_Postmortem",
+    "expected_source_contains": "Estimated lost revenue was 212,000 dollars"
+  },
+  {
+    "id": "b33",
+    "question": "Why was the diagnosis slow?",
+    "doc_title": "Atlas_Q3_Incident_Postmortem",
+    "expected_source_contains": "initially investigated the database because of a coincident replication lag warning"
+  },
+  {
+    "id": "b34",
+    "question": "What new monitoring was introduced afterwards?",
+    "doc_title": "Atlas_Q3_Incident_Postmortem",
+    "expected_source_contains": "A new synthetic payment check running every minute was added"
+  },
+  {
+    "id": "b35",
+    "question": "How many questions are in the benchmark?",
+    "doc_title": "Nova_Research_Summary",
+    "expected_source_contains": "a benchmark of 2,400 questions"
+  },
+  {
+    "id": "b36",
+    "question": "How large is the proposed retriever model?",
+    "doc_title": "Nova_Research_Summary",
+    "expected_source_contains": "a dual encoder with 110 million parameters"
+  },
+  {
+    "id": "b37",
+    "question": "What recall did the plain lexical baseline reach?",
+    "doc_title": "Nova_Research_Summary",
+    "expected_source_contains": "compared with 0.73 for BM25 alone"
+  },
+  {
+    "id": "b38",
+    "question": "On which kind of questions does the new model help most?",
+    "doc_title": "Nova_Research_Summary",
+    "expected_source_contains": "Gains are largest on questions with low lexical overlap"
+  },
+  {
+    "id": "b39",
+    "question": "What happened to recall when hard negatives were dropped?",
+    "doc_title": "Nova_Research_Summary",
+    "expected_source_contains": "Removing hard negatives reduces Recall@10 from 0.88 to 0.82"
+  },
+  {
+    "id": "b40",
+    "question": "Which weakness relates to how the questions were written?",
+    "doc_title": "Nova_Research_Summary",
+    "expected_source_contains": "Annotators wrote questions after reading the gold passage"
+  }
+]
