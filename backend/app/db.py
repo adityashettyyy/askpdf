@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS documents (
     filename TEXT NOT NULL,
     title TEXT NOT NULL,
     num_chunks INTEGER NOT NULL DEFAULT 0,
-    uploaded_at REAL NOT NULL
+    uploaded_at REAL NOT NULL,
+    owner TEXT NOT NULL DEFAULT 'public'
 );
 
 CREATE TABLE IF NOT EXISTS chunks (
@@ -31,7 +32,8 @@ CREATE TABLE IF NOT EXISTS query_traces (
     verdict TEXT NOT NULL,
     sources TEXT NOT NULL,
     latency_ms REAL NOT NULL,
-    created_at REAL NOT NULL
+    created_at REAL NOT NULL,
+    owner TEXT NOT NULL DEFAULT 'public'
 );
 """
 
@@ -48,16 +50,27 @@ def get_conn():
         conn.close()
 
 
+def _add_column_if_missing(conn, table, column, ddl):
+    cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+    if column not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+
+
 def init_db():
     with get_conn() as conn:
         conn.executescript(SCHEMA)
+        # Migrate databases created before workspaces existed: their rows become "public".
+        _add_column_if_missing(conn, "documents", "owner", "TEXT NOT NULL DEFAULT 'public'")
+        _add_column_if_missing(conn, "query_traces", "owner", "TEXT NOT NULL DEFAULT 'public'")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_documents_owner ON documents(owner)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_traces_owner ON query_traces(owner, created_at)")
 
 
-def insert_document(doc_id, filename, title, num_chunks):
+def insert_document(doc_id, filename, title, num_chunks, owner="public"):
     with get_conn() as conn:
         conn.execute(
-            "INSERT INTO documents (id, filename, title, num_chunks, uploaded_at) VALUES (?, ?, ?, ?, ?)",
-            (doc_id, filename, title, num_chunks, time.time()),
+            "INSERT INTO documents (id, filename, title, num_chunks, uploaded_at, owner) VALUES (?, ?, ?, ?, ?, ?)",
+            (doc_id, filename, title, num_chunks, time.time(), owner),
         )
 
 
@@ -70,15 +83,50 @@ def insert_chunks(rows):
         )
 
 
-def list_documents():
+def list_documents(owner=None):
+    """owner=None returns every workspace's documents (internal use only)."""
     with get_conn() as conn:
-        return [dict(r) for r in conn.execute("SELECT * FROM documents ORDER BY uploaded_at DESC")]
+        if owner is None:
+            rows = conn.execute("SELECT * FROM documents ORDER BY uploaded_at DESC")
+        else:
+            rows = conn.execute("SELECT * FROM documents WHERE owner = ? ORDER BY uploaded_at DESC", (owner,))
+        return [dict(r) for r in rows]
 
 
-def delete_document(doc_id):
+def delete_document(doc_id, owner=None):
+    """Deletes only if the document belongs to `owner` (None = skip the check). Returns True if deleted."""
     with get_conn() as conn:
+        if owner is not None:
+            row = conn.execute("SELECT 1 FROM documents WHERE id = ? AND owner = ?", (doc_id, owner)).fetchone()
+            if not row:
+                return False
         conn.execute("DELETE FROM chunks WHERE doc_id = ?", (doc_id,))
-        conn.execute("DELETE FROM documents WHERE id = ?", (doc_id,))
+        cur = conn.execute("DELETE FROM documents WHERE id = ?", (doc_id,))
+        return cur.rowcount > 0
+
+
+def delete_owner_data(owner):
+    """Removes every document, chunk and trace belonging to a workspace."""
+    with get_conn() as conn:
+        conn.execute("DELETE FROM chunks WHERE doc_id IN (SELECT id FROM documents WHERE owner = ?)", (owner,))
+        n = conn.execute("DELETE FROM documents WHERE owner = ?", (owner,)).rowcount
+        conn.execute("DELETE FROM query_traces WHERE owner = ?", (owner,))
+        return n
+
+
+def stale_owners(cutoff_ts):
+    """Workspaces (other than the shared public one) whose latest activity is older than cutoff_ts."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT owner, MAX(ts) AS last_active FROM (
+                SELECT owner, uploaded_at AS ts FROM documents
+                UNION ALL
+                SELECT owner, created_at AS ts FROM query_traces
+            ) WHERE owner != 'public' GROUP BY owner
+            """
+        ).fetchall()
+    return [r["owner"] for r in rows if r["last_active"] < cutoff_ts]
 
 
 def all_chunks():
@@ -95,11 +143,11 @@ def chunks_by_ids(ids):
     return [rows[i] for i in ids if i in rows]
 
 
-def log_trace(trace_id, question, sub_queries, answer, verdict, sources, latency_ms):
+def log_trace(trace_id, question, sub_queries, answer, verdict, sources, latency_ms, owner="public"):
     with get_conn() as conn:
         conn.execute(
-            "INSERT INTO query_traces (id, question, sub_queries, answer, verdict, sources, latency_ms, created_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO query_traces (id, question, sub_queries, answer, verdict, sources, latency_ms, created_at, owner) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 trace_id,
                 question,
@@ -109,14 +157,15 @@ def log_trace(trace_id, question, sub_queries, answer, verdict, sources, latency
                 json.dumps(sources),
                 latency_ms,
                 time.time(),
+                owner,
             ),
         )
 
 
-def recent_traces(limit=20):
+def recent_traces(limit=20, owner="public"):
     with get_conn() as conn:
         rows = conn.execute(
-            "SELECT * FROM query_traces ORDER BY created_at DESC LIMIT ?", (limit,)
+            "SELECT * FROM query_traces WHERE owner = ? ORDER BY created_at DESC LIMIT ?", (owner, limit)
         ).fetchall()
     out = []
     for r in rows:
