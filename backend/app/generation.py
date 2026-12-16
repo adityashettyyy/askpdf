@@ -47,7 +47,11 @@ def synthesize(question, sub_answers):
     system = (
         "You are combining answers to sub-questions into one coherent final answer to the "
         "user's original question. Preserve source citations like [Source 1] from the sub-answers. "
-        "Be direct and avoid repeating yourself."
+        "Be direct and avoid repeating yourself. Use only facts present in the sub-answers. "
+        "When comparing, first put quantities in the same unit (e.g. 90 days is about 3 months) "
+        "and state plainly whether they are shorter, longer or roughly equal; never claim a "
+        "difference the numbers do not show. Prefer a short comparison table or bullets followed "
+        "by one sentence of conclusion. Say who or what each figure applies to (e.g. internal staff, regulators, customers) and do not treat figures about different things as directly comparable. Never add a concluding judgment (such as 'all deadlines are consistent') unless a source states it."
     )
     user = f"Original question: {question}\n\n{combined}"
     try:
