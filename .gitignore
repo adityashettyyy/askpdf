@@ -13,7 +13,9 @@ backend/data/askpdf.sqlite3
 *.db
 backend/data/uploads/*
 !backend/data/uploads/.gitkeep
-backend/eval/results/*.json
+backend/data/eval_results/
+backend/data/eval_custom/
+.pytest_cache/
 node_modules/
 .next/
 out/
