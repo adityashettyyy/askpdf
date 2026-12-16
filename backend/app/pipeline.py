@@ -3,14 +3,34 @@ import uuid
 from . import planner, retrieval, reranker, generation, faithfulness, db, config
 
 
-def run(question, doc_filter_ids=None):
+EVIDENCE_MIN_RELATIVE = 0.6  # drop chunks scoring under 60% of the best chunk for the same sub-question
+EVIDENCE_MIN_KEEP = 3
+
+
+def prune_evidence(chunks):
+    """Keep only the passages that are actually about the question; weak tail hits
+    (a travel policy for a notice-period question) just clutter the evidence list."""
+    if len(chunks) <= EVIDENCE_MIN_KEEP:
+        return chunks
+    ranked = sorted(chunks, key=lambda c: c["rerank_score"], reverse=True)
+    best = ranked[0]["rerank_score"]
+    kept = [c for c in ranked if c["rerank_score"] >= EVIDENCE_MIN_RELATIVE * best]
+    return kept if len(kept) >= EVIDENCE_MIN_KEEP else ranked[:EVIDENCE_MIN_KEEP]
+
+
+def run(question, doc_filter_ids=None, owner="public"):
     t0 = time.time()
     trace_id = str(uuid.uuid4())[:8]
 
-    all_documents = db.list_documents()
+    # Only ever consider this workspace's documents, even if the caller passes
+    # no explicit filter or ids belonging to someone else.
+    all_documents = db.list_documents(owner)
+    owner_doc_ids = {d["id"] for d in all_documents}
     if doc_filter_ids:
-        scoped_documents = [d for d in all_documents if d["id"] in set(doc_filter_ids)]
+        doc_filter_ids = set(doc_filter_ids) & owner_doc_ids
+        scoped_documents = [d for d in all_documents if d["id"] in doc_filter_ids]
     else:
+        doc_filter_ids = owner_doc_ids
         scoped_documents = all_documents
     scoped_titles = [d["title"] for d in scoped_documents]
     titles_to_ids = {d["title"]: d["id"] for d in scoped_documents}
@@ -18,6 +38,18 @@ def run(question, doc_filter_ids=None):
     yield {"stage": "planning", "detail": "Deciding whether this needs one lookup or several"}
     plan = planner.plan(question, scoped_titles)
     sub_queries = plan["sub_queries"]
+
+    if plan.get("fanout"):
+        # Comparison wording but no document named: route to the documents the question is actually about.
+        relevant = planner.relevant_titles(question, titles_to_ids)
+        if len(relevant) >= 2:
+            by_title = {sq["doc_hint"]: sq for sq in sub_queries}
+            sub_queries = [by_title[t] for t in relevant if t in by_title]
+            plan["source"] += "+routed"
+        else:
+            # The question is about one document (or none stands out): one pass, scoped to it.
+            sub_queries = [{"question": question, "doc_hint": relevant[0] if relevant else None}]
+            plan["source"] += "+routed-single"
 
     if len(sub_queries) > 1:
         yield {
@@ -36,15 +68,14 @@ def run(question, doc_filter_ids=None):
 
         if sq.get("doc_hint") and sq["doc_hint"] in titles_to_ids:
             doc_filter = {titles_to_ids[sq["doc_hint"]]}
-        elif doc_filter_ids:
-            doc_filter = set(doc_filter_ids)
         else:
-            doc_filter = None
+            doc_filter = set(doc_filter_ids)  # always scoped; may be empty (matches nothing)
 
         candidates = retrieval.hybrid_search(sq["question"], doc_filter=doc_filter)
         yield {"stage": "retrieved", "detail": f"{len(candidates)} candidates from hybrid search", "count": len(candidates)}
 
         top_chunks = reranker.rerank(sq["question"], candidates)
+        top_chunks = prune_evidence(top_chunks)
         yield {
             "stage": "reranked",
             "detail": f"Kept top {len(top_chunks)} after reranking",
@@ -90,6 +121,6 @@ def run(question, doc_filter_ids=None):
         "llm_enabled": config.LLM_ENABLED,
     }
 
-    db.log_trace(trace_id, question, result["sub_queries"], final_answer, verdict["verdict"], dedup_sources, latency_ms)
+    db.log_trace(trace_id, question, result["sub_queries"], final_answer, verdict["verdict"], dedup_sources, latency_ms, owner=owner)
 
     yield {"stage": "done", **result}
