@@ -1,20 +1,36 @@
 import re
-from . import llm_client, config
+from . import llm_client, config, retrieval, reranker
+
+ROUTE_MIN_RELATIVE_SCORE = 0.5   # a document is relevant if its best chunk scores >= 50% of the top chunk
+ROUTE_MAX_DOCS = 4
+ROUTE_POOL = 12                  # chunks examined when deciding which documents a question is about
 
 COMPARISON_WORDS = {"compare", "comparison", "versus", "vs", "vs.", "difference", "differences",
                      "contrast", "across", "both", "each of", "relative to"}
 
 
+def _norm_title(text):
+    return re.sub(r"[\s_\-]+", " ", text.lower()).strip()
+
+
 def _mentioned_doc_titles(question, titles):
     q_lower = question.lower()
-    return [t for t in titles if t.lower() in q_lower or _fuzzy_contains(q_lower, t.lower())]
+    q_norm = _norm_title(question)
+    mentioned = [t for t in titles if t.lower() in q_lower or _norm_title(t) in q_norm]
+    for t in titles:
+        if t not in mentioned and _fuzzy_contains(q_lower, t.lower(), titles):
+            mentioned.append(t)
+    return mentioned
 
 
-def _fuzzy_contains(haystack, needle):
+def _fuzzy_contains(haystack, needle, titles=()):
     # loose match on the first significant word of a title, so "the SLA doc"
-    # matches a title like "SLA_Agreement_2024"
+    # matches a title like "SLA_Agreement_2024". A shared prefix such as a
+    # company name ("Northwind_...") identifies nothing, so only use first
+    # words that are unique among the titles in scope.
     first_word = re.split(r"[\s_\-]+", needle)[0]
-    return len(first_word) > 3 and first_word in haystack
+    shared = sum(1 for t in titles if re.split(r"[\s_\-]+", t.lower())[0] == first_word)
+    return len(first_word) > 3 and first_word in haystack and shared <= 1
 
 
 def _looks_multi_hop(question, titles):
@@ -41,11 +57,37 @@ def _heuristic_plan(question, titles):
         # scoped to a single source, which is the actual fix for the
         # single-hop ceiling, and synthesis still combines them into one
         # answer. Capped so a large scope doesn't fan out unboundedly.
-        scoped_titles = titles[:4]
-        sub_queries = [{"question": question, "doc_hint": title} for title in scoped_titles] or [
+        # (The pipeline then routes this fan-out down to the documents that are
+        # actually relevant, so every scoped title is a candidate here.)
+        sub_queries = [{"question": question, "doc_hint": title} for title in titles] or [
             {"question": question, "doc_hint": None}
         ]
+        return {"mode": "heuristic_decompose", "sub_queries": sub_queries, "fanout": True}
     return {"mode": "heuristic_decompose", "sub_queries": sub_queries}
+
+
+def relevant_titles(question, titles_to_ids):
+    """Which of the in-scope documents is this question really about?
+
+    Searches all in-scope documents once, reranks, and keeps every document that has a
+    chunk scoring at least ROUTE_MIN_RELATIVE_SCORE of the best chunk (at most
+    ROUTE_MAX_DOCS, most relevant first). Without this, a comparison question with no
+    explicit document names would fan out to every document and drown the answer in
+    irrelevant sources."""
+    if not titles_to_ids:
+        return []
+    id_to_title = {i: t for t, i in titles_to_ids.items()}
+    candidates = retrieval.hybrid_search(question, doc_filter=set(titles_to_ids.values()))
+    ranked = reranker.score(question, candidates)[:ROUTE_POOL]
+    if not ranked:
+        return []
+    best = ranked[0]["rerank_score"]
+    keep = []
+    for chunk in ranked:
+        title = id_to_title.get(chunk["doc_id"])
+        if title and title not in keep and chunk["rerank_score"] >= ROUTE_MIN_RELATIVE_SCORE * best:
+            keep.append(title)
+    return keep[:ROUTE_MAX_DOCS]
 
 
 def _llm_plan(question, titles):
