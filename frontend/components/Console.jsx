@@ -6,7 +6,7 @@ import TraceStep from "./TraceStep";
 import VerdictStamp from "./VerdictStamp";
 import MarkdownAnswer from "./MarkdownAnswer";
 
-const Console = forwardRef(function Console({ onResult }, ref) {
+const Console = forwardRef(function Console({ onResult, docIds = [], scopeLabel }, ref) {
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
   const [trace, setTrace] = useState([]);
@@ -32,7 +32,7 @@ const Console = forwardRef(function Console({ onResult }, ref) {
         } else {
           setTrace((prev) => [...prev, event]);
         }
-      });
+      }, docIds);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -45,10 +45,19 @@ const Console = forwardRef(function Console({ onResult }, ref) {
       <div className="max-w-3xl mx-auto">
         <h2 className="font-display italic text-2xl text-navy text-center mb-8">Ask a question</h2>
 
+        {scopeLabel && <p className="text-xs text-ink-faint text-center -mt-4 mb-6">{scopeLabel}</p>}
+
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
           <textarea
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSubmit(e);
+              }
+            }}
+            aria-label="Your question"
             placeholder="e.g. “Compare the termination notice periods across my contracts.”"
             rows={1}
             className="flex-1 resize-none border border-line rounded-full px-6 py-3.5 text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-navy/30 focus:border-navy/40"
@@ -79,6 +88,18 @@ const Console = forwardRef(function Console({ onResult }, ref) {
               <VerdictStamp verdict={result.verdict.verdict} />
             </div>
             <MarkdownAnswer text={result.answer} />
+            {result.verdict.flagged?.length > 0 && (
+              <details className="mt-4 text-sm">
+                <summary className="cursor-pointer text-rust">
+                  {result.verdict.flagged.length} claim{result.verdict.flagged.length > 1 ? "s" : ""} not supported by the sources
+                </summary>
+                <ul className="list-disc pl-5 mt-2 space-y-1 text-ink-soft">
+                  {result.verdict.flagged.map((c, i) => (
+                    <li key={i}>{c}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
             <p className="text-xs text-ink-faint mt-4">
               {result.latency_ms}ms · {result.verdict.supported ?? "–"}/{result.verdict.total ?? "–"} claims supported (
               {result.verdict.method}) · {result.sub_queries.length} retrieval pass

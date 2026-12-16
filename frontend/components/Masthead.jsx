@@ -3,10 +3,10 @@ export default function Masthead({ status, activeTab, onTabChange }) {
   const known = status !== null;
 
   return (
-    <header className="flex items-center justify-between px-8 md:px-16 py-6 border-b border-line">
+    <header className="flex items-center justify-between gap-4 px-5 sm:px-8 md:px-16 py-5 md:py-6 border-b border-line">
       <span className="font-display italic text-xl text-navy">AskPDF</span>
 
-      <nav className="hidden md:flex items-center gap-10 text-sm text-ink-soft">
+      <nav className="flex items-center gap-5 sm:gap-10 text-sm text-ink-soft">
         <button
           onClick={() => onTabChange("desk")}
           className={activeTab === "desk" ? "text-ink" : "hover:text-ink transition-colors"}

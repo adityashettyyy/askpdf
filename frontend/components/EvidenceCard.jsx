@@ -55,6 +55,7 @@ export default function EvidenceCard({ source }) {
         <div className="flex items-center justify-between text-xs mb-3">
           <span className="text-navy font-medium">
             {source.doc_title} · #{source.chunk_index}
+            {source.page ? ` · p. ${source.page}` : ""}
           </span>
           <span className="text-ink-faint">{source.score.toFixed(3)}</span>
         </div>

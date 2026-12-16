@@ -5,7 +5,7 @@ import { uploadDocument, deleteDocument, loadSampleCorpus } from "@/lib/api";
 
 const TILE_COLORS = ["bg-sage-soft", "bg-clay-soft", "bg-navy-soft", "bg-rust-soft"];
 
-export default function Shelf({ documents, onChanged }) {
+export default function Shelf({ documents, onChanged, selectedIds, onToggle, onClear }) {
   const fileInputRef = useRef(null);
   const [loadingSample, setLoadingSample] = useState(false);
   const [uploadError, setUploadError] = useState(null);
@@ -31,9 +31,12 @@ export default function Shelf({ documents, onChanged }) {
 
   async function handleLoadSample() {
     setLoadingSample(true);
+    setUploadError(null);
     try {
       await loadSampleCorpus();
       await onChanged();
+    } catch (err) {
+      setUploadError("Couldn't load the sample corpus — is the backend running?");
     } finally {
       setLoadingSample(false);
     }
@@ -47,17 +50,43 @@ export default function Shelf({ documents, onChanged }) {
           <p className="text-ink-soft text-sm mt-1">PDF, TXT or MD — parsed, chunked, and indexed on upload.</p>
         </div>
         {uploadError && <p className="text-rust text-xs">{uploadError}</p>}
+        {documents.length > 0 && (
+          <p className="text-xs text-ink-faint">
+            {selectedIds.length === 0 ? (
+              "Click documents to limit questions to them. None selected = search all."
+            ) : (
+              <>
+                Searching {selectedIds.length} of {documents.length} ·{" "}
+                <button onClick={onClear} className="text-navy underline underline-offset-2 hover:text-ink">
+                  clear
+                </button>
+              </>
+            )}
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
         {documents.map((doc, i) => (
           <div key={doc.id} className="group text-left">
-            <div className={`aspect-square rounded-2xl ${TILE_COLORS[i % TILE_COLORS.length]} flex items-center justify-center relative overflow-hidden`}>
+            <div
+              role="button"
+              tabIndex={0}
+              aria-pressed={selectedIds.includes(doc.id)}
+              onClick={() => onToggle(doc.id)}
+              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onToggle(doc.id))}
+              className={`aspect-square rounded-2xl ${TILE_COLORS[i % TILE_COLORS.length]} flex items-center justify-center relative overflow-hidden cursor-pointer transition-shadow ${
+                selectedIds.includes(doc.id) ? "ring-2 ring-navy" : "hover:ring-1 hover:ring-navy/30"
+              }`}
+            >
               <span className="font-display italic text-4xl text-ink/30">
                 {doc.title.slice(0, 1).toUpperCase()}
               </span>
               <button
-                onClick={() => handleRemove(doc.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleRemove(doc.id);
+                }}
                 className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-white/80 text-ink-soft text-sm opacity-0 group-hover:opacity-100 transition-opacity hover:text-rust"
                 title="Remove"
               >

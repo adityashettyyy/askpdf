@@ -1,5 +1,7 @@
 import "./globals.css";
 
+export const viewport = { width: "device-width", initialScale: 1 };
+
 export const metadata = {
   title: "AskPDF — Research Desk",
   description: "A research desk for your documents — retrieve, cross-check, verify.",
@@ -16,7 +18,7 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body className="font-body text-[14.5px] leading-[1.55] text-ink bg-paper bg-dotgrid">{children}</body>
+      <body className="font-body text-[14.5px] leading-[1.55] text-ink bg-bg">{children}</body>
     </html>
   );
 }

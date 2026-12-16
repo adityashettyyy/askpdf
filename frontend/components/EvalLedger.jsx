@@ -14,8 +14,9 @@ import {
 } from "@/lib/api";
 
 const METRIC_LABEL = {
-  retrieval_precision_at_5_before_rerank: "Precision@5 (before rerank)",
-  retrieval_precision_at_5_after_rerank: "Precision@5 (after rerank)",
+  mrr: "MRR (evidence rank)",
+  retrieval_precision_at_5_before_rerank: "Recall@5 (before rerank)",
+  retrieval_precision_at_5_after_rerank: "Recall@5 (after rerank)",
   verified_rate: "Verified rate",
 };
 
@@ -193,6 +194,16 @@ export default function EvalLedger() {
 
   const s = report?.summary;
 
+  function downloadReport() {
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `askpdf-eval-${selectedId}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <section className="px-8 md:px-16 py-16">
       <div className="mb-10">
@@ -262,8 +273,9 @@ export default function EvalLedger() {
         <div className="mb-10 border border-line rounded-2xl p-6 bg-surface">
           <h3 className="font-display italic text-xl text-navy mb-1">Build an evaluation set</h3>
           <p className="text-ink-soft text-sm mb-5">
-            Pick documents, draft candidate questions, then review and edit before saving. Nothing
-            here is treated as ground truth until you save it.
+            Pick documents, draft candidate questions (up to 8 per document), then review and edit
+            before saving. Make vague questions specific, and keep the evidence snippet an exact quote.
+            Nothing here is treated as ground truth until you save it.
           </p>
 
           {documents.length === 0 ? (
@@ -350,6 +362,12 @@ export default function EvalLedger() {
       {/* Results for the selected set */}
       <div className="flex items-center justify-between mb-6">
         <span className="text-sm text-ink-soft">{selectedSet?.name || selectedId}</span>
+        <div className="flex items-center gap-4">
+        {report && (
+          <button onClick={downloadReport} className="text-sm text-navy underline underline-offset-4 hover:text-ink">
+            Download report
+          </button>
+        )}
         <button
           onClick={handleRun}
           disabled={running || !selectedSet?.loaded}
@@ -357,6 +375,7 @@ export default function EvalLedger() {
         >
           {running ? "Running…" : "Run eval"}
         </button>
+        </div>
       </div>
 
       {report?.regressions?.length > 0 && (
@@ -375,9 +394,17 @@ export default function EvalLedger() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6 py-10 border-y border-line">
-        <Stat label="Precision@5" sub="before reranking" value={s ? `${(s.retrieval_precision_at_5_before_rerank * 100).toFixed(0)}%` : "—"} />
-        <Stat label="Precision@5" sub="after reranking" value={s ? `${(s.retrieval_precision_at_5_after_rerank * 100).toFixed(0)}%` : "—"} />
+      {s && s.num_questions < 8 && (
+        <p className="text-xs text-ink-faint mb-3">
+          Small set: with {s.num_questions} question{s.num_questions === 1 ? "" : "s"}, each one moves every score by{" "}
+          {(100 / s.num_questions).toFixed(0)} points. Build a set of 10+ for a stable measurement.
+        </p>
+      )}
+
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-6 mb-6 py-10 border-y border-line">
+        <Stat label="Recall@5" sub="before reranking" value={s ? `${(s.retrieval_precision_at_5_before_rerank * 100).toFixed(0)}%` : "—"} />
+        <Stat label="Recall@5" sub="after reranking" value={s ? `${(s.retrieval_precision_at_5_after_rerank * 100).toFixed(0)}%` : "—"} />
+        <Stat label="MRR" sub="1.0 = evidence ranked first" value={s?.mrr != null ? s.mrr.toFixed(2) : "—"} />
         <Stat label="Verified" sub="faithfulness check" value={s ? `${(s.verified_rate * 100).toFixed(0)}%` : "—"} />
         <Stat label="Latency" sub="avg. end to end" value={s ? `${s.avg_latency_ms.toFixed(0)}ms` : "—"} />
       </div>
@@ -401,6 +428,7 @@ export default function EvalLedger() {
             <thead>
               <tr className="text-left text-xs text-ink-faint">
                 <th className="pb-3 font-normal">Question</th>
+                <th className="pb-3 font-normal">Evidence rank</th>
                 <th className="pb-3 font-normal">Pre-rerank</th>
                 <th className="pb-3 font-normal">Post-rerank</th>
                 <th className="pb-3 font-normal">Faithfulness</th>
@@ -410,7 +438,17 @@ export default function EvalLedger() {
             <tbody className="divide-y divide-line">
               {report.per_question.map((q) => (
                 <tr key={q.id}>
-                  <td className="py-3.5 pr-4 text-ink">{q.question}</td>
+                  <td className="py-3.5 pr-4 text-ink">
+                    {q.question}
+                    {q.expected_source_contains && (
+                      <div className="text-xs text-ink-faint font-mono mt-1 break-words">
+                        expects: “{q.expected_source_contains}”
+                      </div>
+                    )}
+                  </td>
+                  <td className="py-3.5 pr-4 text-ink-soft">
+                    {q.evidence_rank ? `#${q.evidence_rank}` : q.evidence_rank === null ? "not found" : "—"}
+                  </td>
                   <td className="py-3.5 pr-4">
                     <span className={q.retrieval_hit_before_rerank ? "text-sage" : "text-rust"}>
                       {q.retrieval_hit_before_rerank ? "hit" : "miss"}
